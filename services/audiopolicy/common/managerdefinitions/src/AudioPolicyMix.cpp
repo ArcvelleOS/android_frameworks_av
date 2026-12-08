@@ -438,16 +438,14 @@ bool AudioPolicyMixCollection::mixMatch(const AudioMix* mix, size_t mixIndex,
                 return false;
             }
             auto hasFlag = [](auto flags, auto flag) { return (flags & flag) == flag; };
-            if (hasFlag(attributes.flags, AUDIO_FLAG_NO_SYSTEM_CAPTURE)) {
-                return false;
-            }
-
             if (attributes.usage == AUDIO_USAGE_VOICE_COMMUNICATION) {
-                if (!mix->mVoiceCommunicationCaptureAllowed) {
+                if (hasFlag(attributes.flags, AUDIO_FLAG_NO_SYSTEM_CAPTURE) ||
+                    !mix->mVoiceCommunicationCaptureAllowed) {
                     return false;
                 }
             } else if (!mix->mAllowPrivilegedMediaPlaybackCapture &&
-                hasFlag(attributes.flags, AUDIO_FLAG_NO_MEDIA_PROJECTION)) {
+                (hasFlag(attributes.flags, AUDIO_FLAG_NO_SYSTEM_CAPTURE) ||
+                 hasFlag(attributes.flags, AUDIO_FLAG_NO_MEDIA_PROJECTION))) {
                 return false;
             }
         }

@@ -2100,7 +2100,9 @@ Status AudioPolicyService::registerPolicyMixes(const std::vector<media::AudioMix
     const AttributionSourceState attributionSource = getCallingAttributionSource();
 
 
-    if (needCaptureMediaOutput && !CHECK_PERM(CAPTURE_MEDIA_OUTPUT, attributionSource.uid)) {
+    if (needCaptureMediaOutput
+            && !CHECK_PERM(CAPTURE_MEDIA_OUTPUT, attributionSource.uid)
+            && !CHECK_PERM(CAPTURE_AUDIO_OUTPUT, attributionSource.uid)) {
         return binderStatusFromStatusT(PERMISSION_DENIED);
     }
 
